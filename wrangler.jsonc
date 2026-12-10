@@ -7,11 +7,18 @@
 	"name": "asistencia",
 	"compatibility_date": "2026-12-07",
 	"main": "server/index.ts",
+	"d1_databases": [
+		{
+			"binding": "ROSTER_DB",
+			"database_name": "asistencia-local",
+			"database_id": "00000000-0000-4000-8000-000000000001"
+		}
+	],
 	"assets": {
 		"not_found_handling": "single-page-application"
 	},
 	"observability": {
-		"enabled": true
+		"enabled": false
 	},
 	"upload_source_maps": true
 	/**
