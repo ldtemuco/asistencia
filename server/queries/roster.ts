@@ -13,7 +13,7 @@ FROM
 ORDER BY 
     academic_year DESC, 
     course
-`
+`;
 //--------------------------------------------------------------------------------------------------
 export const qCourseRosterInfo = 
 `
@@ -29,7 +29,7 @@ WHERE
     academic_year = ? 
     AND 
         course = ?
-`
+`;
 //--------------------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------------------
@@ -56,7 +56,7 @@ WHERE
     academic_year = ?
 ORDER BY 
     block_number
-`
+`;
 //--------------------------------------------------------------------------------------------------
 export const qStudents = 
 `
@@ -100,7 +100,7 @@ ORDER BY
     student.maternal_surname,
     student.given_names,
     student.run
-`
+`;
 //--------------------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------------------
@@ -122,7 +122,7 @@ INNER JOIN
             course.code = ?
         AND 
             block.block_number = ?
-`
+`;
 //--------------------------------------------------------------------------------------------------
 export const qActiveEnrollments =
 `
@@ -141,7 +141,7 @@ INNER JOIN
                 enrollment.started_on <= ?
             AND 
                 (enrollment.ended_on IS NULL OR enrollment.ended_on > ?)
-`
+`;
 //--------------------------------------------------------------------------------------------------
 export const qInsertAttendanceSession =
 `
@@ -151,7 +151,7 @@ VALUES
     (?, ?, ?, ?)
 ON CONFLICT 
     (academic_year, course_code, attendance_date, block_number) DO NOTHING
-`
+`;
 //--------------------------------------------------------------------------------------------------
 export const qInsertAttendanceMarks =
 `
@@ -184,4 +184,14 @@ INSERT INTO
         AND 
             session.block_number = ?
 ON CONFLICT (session_id, enrollment_id) DO UPDATE SET status = excluded.status
+`;
+
+export const qAttendanceCourses = 
 `
+SELECT 
+    academic_year AS year, code AS course
+FROM courses
+ORDER BY 
+    academic_year DESC, 
+    code
+`;

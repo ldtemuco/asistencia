@@ -6,16 +6,13 @@ export const jsonHeaders =
 
 function jsonResponse(data: unknown, status: number = 200): Response
 {
-  return Response.json(data, { status, headers: jsonHeaders });
+  const body = typeof data === 'string' ? { message: data } : data;
+  return Response.json(body, { status, headers: jsonHeaders });
 }
 
-export function rosterInfo(info: readonly unknown[],): Response
+export function rosterInfo(info: readonly unknown[]): Response
 {
-  const rInfo =
-  {
-      ...info,     
-  };
-  return Response.json(rInfo, { headers: jsonHeaders });
+  return jsonResponse(info);
 }
 
 export function courseRoster(roster: { students: string }): Response
@@ -29,7 +26,7 @@ export function courseRoster(roster: { students: string }): Response
   return Response.json(rCourseRoster, { headers: jsonHeaders },);
 }
 
-export function attendanceRoster(savedCourse: object, date: string, blocks: readonly unknown[], blockNumber: number,  students: readonly unknown[],): Response
+export function attendanceRoster(savedCourse: object, date: string, blocks: readonly unknown[], blockNumber: number | null,  students: readonly unknown[],): Response
 {
   const attendanceRoster =
   {

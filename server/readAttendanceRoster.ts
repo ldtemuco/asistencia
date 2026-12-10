@@ -1,14 +1,31 @@
-import * as query from "./queries/roster.ts";
-import * as response from "./include/response.ts";
-import { isValidYear, isValidCourse, isValidDate, isValidBlockNumber } from "./include/validations.ts";
-
+import * as query from './queries/roster.ts';
+import * as response from './include/response.ts';
+import {
+  isValidYear,
+  isValidCourse,
+  isValidDate,
+  isValidBlockNumber,
+} from './include/validations.ts';
 
 export async function readAttendanceRoster(url: URL, database: D1Database)
 {
-  const year = url.searchParams.get('year')?.trim() ?? ''
-  const course = url.searchParams.get('course')?.replace(/\s+/g, '').toUpperCase() ?? ''
-  const date = url.searchParams.get('date')?.trim() ?? ''
-  const block = url.searchParams.get('blockNumber')
+  if (!url.search)
+  {
+    try
+    {
+      const { results } = await database.prepare(query.qAttendanceCourses).all();
+      return response.rosterInfo(results);
+    }
+    catch
+    {
+      return response.attendanceRosterError();
+    }
+  }
+
+  const year = url.searchParams.get('year')?.trim() ?? '';
+  const course = url.searchParams.get('course')?.replace(/\s+/g, '').toUpperCase() ?? '';
+  const date = url.searchParams.get('date')?.trim() ?? '';
+  const block = url.searchParams.get('blockNumber');
 
   if (!isValidYear(year))
   {
@@ -25,33 +42,39 @@ export async function readAttendanceRoster(url: URL, database: D1Database)
     return response.attendanceRosterDateError();
   }
 
-  if (!isValidBlockNumber(block))
+  if (block !== null && !isValidBlockNumber(block))
   {
     return response.attendanceRosterBlockNumberError();
   }
 
-  const blockNumber = Number(block)
+  const academicYear = Number(year);
+  const blockNumber = block === null ? null : Number(block);
 
-  
   try
   {
-    const savedCourse = await database.prepare(query.qSavedCourse).bind(Number(year), course).first()
+    const savedCourse = await database.prepare(query.qSavedCourse)
+      .bind(academicYear, course)
+      .first();
 
     if (!savedCourse)
     {
       return response.attendanceRosterCourseYearError();
     }
 
-    const { results: blocks } = await database.prepare(query.qBlocks).bind(Number(year)).all<{ blockNumber: number; label: string }>()
+    const { results: blocks } = await database.prepare(query.qBlocks)
+      .bind(academicYear)
+      .all<{ blockNumber: number; label: string }>();
 
-    
-    if(!blocks.some(block => block.blockNumber === blockNumber))
+    if (blockNumber !== null && !blocks.some(item => item.blockNumber === blockNumber))
     {
       return response.attendanceRosterBlockYearError();
     }
-    const result = await database.prepare(query.qStudents).bind(date, blockNumber, Number(year), course, date, date).all()
-    return response.attendanceRoster(savedCourse, date, blocks, blockNumber, result.results)     
-    
+
+    const { results: students } = await database.prepare(query.qStudents)
+      .bind(date, blockNumber, academicYear, course, date, date)
+      .all();
+
+    return response.attendanceRoster(savedCourse, date, blocks, blockNumber, students);
   }
   catch
   {
