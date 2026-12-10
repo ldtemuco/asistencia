@@ -77,6 +77,7 @@ async function submitRoster(isPreview: boolean)
     <h1>Importar nómina</h1>
 
     <RouterLink to="/rosters">Ver nóminas guardadas</RouterLink>
+    <RouterLink to="/attendance">Pasar asistencia</RouterLink>
 
     <form class="file-form" @submit.prevent="submitRoster(true)">
       <label for="roster-file">Archivo CSV</label>
